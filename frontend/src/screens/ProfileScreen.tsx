@@ -135,6 +135,39 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
           </Card.Content>
         </Card>
 
+        {/* Lab Management */}
+        <Card style={styles.labCard}>
+          <Card.Content>
+            <Title style={styles.sectionTitle}>Lab Management</Title>
+            
+            <List.Item
+              title="Create Lab"
+              description="Start a new lab and get a lab code"
+              left={(props) => <List.Icon {...props} icon="plus-circle" />}
+              right={(props) => <List.Icon {...props} icon="chevron-right" />}
+              onPress={() => {
+                // TODO: Navigate to create lab screen
+                Alert.alert('Info', 'Create lab feature coming soon');
+              }}
+              style={styles.listItem}
+            />
+            
+            <Divider />
+            
+            <List.Item
+              title="Join Lab"
+              description="Enter a lab code to join a team"
+              left={(props) => <List.Icon {...props} icon="account-multiple-plus" />}
+              right={(props) => <List.Icon {...props} icon="chevron-right" />}
+              onPress={() => {
+                // TODO: Navigate to join lab screen
+                Alert.alert('Info', 'Join lab feature coming soon');
+              }}
+              style={styles.listItem}
+            />
+          </Card.Content>
+        </Card>
+
         {/* App Information */}
         <Card style={styles.infoCard}>
           <Card.Content>
@@ -247,6 +280,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   settingsCard: {
+    marginBottom: 16,
+    elevation: 2,
+  },
+  labCard: {
     marginBottom: 16,
     elevation: 2,
   },

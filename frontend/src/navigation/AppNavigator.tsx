@@ -23,7 +23,6 @@ import { AddTaskScreen } from '../screens/AddTaskScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import LoginScreen from '../screens/auth/LoginScreen';
 import RegisterScreen from '../screens/auth/RegisterScreen';
-import OnboardingScreen from '../screens/auth/OnboardingScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import { List } from 'react-native-paper';
 
@@ -32,7 +31,6 @@ import { List } from 'react-native-paper';
 type AuthStackParamList = {
   Login: undefined;
   Register: undefined;
-  Onboarding: undefined;
 };
 
 type RootStackParamList = {
@@ -210,7 +208,6 @@ const AuthStackNavigator = () => {
     <AuthStack.Navigator screenOptions={{ headerShown: false }}>
       <AuthStack.Screen name="Login" component={LoginScreen} />
       <AuthStack.Screen name="Register" component={RegisterScreen} />
-      <AuthStack.Screen name="Onboarding" component={OnboardingScreen} />
     </AuthStack.Navigator>
   );
 };

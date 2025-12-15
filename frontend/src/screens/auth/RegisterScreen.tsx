@@ -67,8 +67,8 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
       const result = await signUp(email.trim().toLowerCase(), password);
       
       if (result.success) {
-        // Navigate to onboarding to set up lab
-        navigation.navigate('Onboarding');
+        // Registration successful - user will be automatically logged in
+        Alert.alert('Success', 'Account created successfully!');
       } else {
         Alert.alert('Registration Failed', result.error || 'An error occurred during registration');
       }
