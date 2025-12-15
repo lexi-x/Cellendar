@@ -8,7 +8,7 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   signUp: (email: string, password: string) => Promise<{ success: boolean; error?: string; data?: any }>;
   signOut: () => Promise<void>;
-  completeOnboarding: (user: User, session: AuthSession) => Promise<void>;
+  completeOnboarding: (user: User, session: AuthSession) => void;
   isAuthenticated: boolean;
 }
 
@@ -111,8 +111,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       const response = await AuthService.register(email, password);
       
       if (response.success && response.data) {
-        // Don't set user/session here - let onboarding flow handle it
-        // This prevents auto-navigation to Main screen
         return { 
           success: true, 
           data: response.data 
@@ -142,10 +140,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const completeOnboarding = async (user: User, session: AuthSession) => {
+  const completeOnboarding = (user: User, session: AuthSession) => {
     setSkipAuthListener(false); // Re-enable auth listener
-    // Store session now that onboarding is complete
-    await AuthService.storeSession(session);
     setUser(user);
     setSession(session);
   };
