@@ -21,8 +21,8 @@ import { CultureDetailScreen } from '../screens/CultureDetailScreen';
 import { TaskListScreen } from '../screens/TaskListScreen';
 import { AddTaskScreen } from '../screens/AddTaskScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
-import LoginScreen from '../screens/LoginScreen';
-import RegisterScreen from '../screens/RegisterScreen';
+import LoginScreen from '../screens/auth/LoginScreen';
+import RegisterScreen from '../screens/auth/RegisterScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import { List } from 'react-native-paper';
 

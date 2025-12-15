@@ -6,8 +6,9 @@ interface AuthContextType {
   session: AuthSession | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
-  signUp: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  signUp: (email: string, password: string) => Promise<{ success: boolean; error?: string; data?: any }>;
   signOut: () => Promise<void>;
+  completeOnboarding: (user: User, session: AuthSession) => void;
   isAuthenticated: boolean;
 }
 
@@ -29,6 +30,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<AuthSession | null>(null);
   const [loading, setLoading] = useState(true);
+  const [skipAuthListener, setSkipAuthListener] = useState(false);
 
   useEffect(() => {
     // Check for existing session on app start
@@ -37,6 +39,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     // Listen for auth state changes
     const { data: { subscription } } = AuthService.onAuthStateChange(
       async (event, session) => {
+        // Skip listener updates during registration flow
+        if (skipAuthListener && event === 'SIGNED_IN') {
+          return;
+        }
+        
         if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
           setSession(session);
           setUser(session?.user || null);
@@ -99,17 +106,21 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const signUp = async (email: string, password: string) => {
     setLoading(true);
+    setSkipAuthListener(true); // Prevent auth listener from setting state
     try {
       const response = await AuthService.register(email, password);
       
       if (response.success && response.data) {
-        setUser(response.data.user);
-        setSession(response.data.session);
-        return { success: true };
+        return { 
+          success: true, 
+          data: response.data 
+        };
       } else {
+        setSkipAuthListener(false);
         return { success: false, error: response.error };
       }
     } catch (error) {
+      setSkipAuthListener(false);
       return { success: false, error: 'Sign up failed' };
     } finally {
       setLoading(false);
@@ -129,6 +140,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
+  const completeOnboarding = (user: User, session: AuthSession) => {
+    setSkipAuthListener(false); // Re-enable auth listener
+    setUser(user);
+    setSession(session);
+  };
+
   const value: AuthContextType = {
     user,
     session,
@@ -136,6 +153,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     signIn,
     signUp,
     signOut,
+    completeOnboarding,
     isAuthenticated: !!user && !!session,
   };
 

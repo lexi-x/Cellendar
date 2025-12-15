@@ -16,33 +16,27 @@ import {
   Paragraph,
   ActivityIndicator,
 } from 'react-native-paper';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../../contexts/AuthContext';
 
-interface RegisterScreenProps {
+interface LoginScreenProps {
   navigation: any;
 }
 
-const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
+const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const { signUp } = useAuth();
+  const { signIn } = useAuth();
 
   const validateEmail = (email: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
   };
 
-  const validatePassword = (password: string) => {
-    return password.length >= 6;
-  };
-
-  const handleRegister = async () => {
-    if (!email.trim() || !password.trim() || !confirmPassword.trim()) {
+  const handleLogin = async () => {
+    if (!email.trim() || !password.trim()) {
       Alert.alert('Error', 'Please fill in all fields');
       return;
     }
@@ -52,36 +46,19 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
       return;
     }
 
-    if (!validatePassword(password)) {
+    if (password.length < 6) {
       Alert.alert('Error', 'Password must be at least 6 characters long');
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      Alert.alert('Error', 'Passwords do not match');
       return;
     }
 
     setLoading(true);
     try {
-      const result = await signUp(email.trim().toLowerCase(), password);
+      const result = await signIn(email.trim().toLowerCase(), password);
       
-      if (result.success) {
-        Alert.alert(
-          'Registration Successful',
-          'Your account has been created successfully!',
-          [
-            {
-              text: 'OK',
-              onPress: () => {
-                // Navigation will be handled by AuthContext
-              },
-            },
-          ]
-        );
-      } else {
-        Alert.alert('Registration Failed', result.error || 'An error occurred during registration');
+      if (!result.success) {
+        Alert.alert('Login Failed', result.error || 'An error occurred during login');
       }
+      // Success is handled by AuthContext and navigation will happen automatically
     } catch (error) {
       Alert.alert('Error', 'An unexpected error occurred. Please try again.');
     } finally {
@@ -89,8 +66,8 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
     }
   };
 
-  const navigateToLogin = () => {
-    navigation.navigate('Login');
+  const navigateToRegister = () => {
+    navigation.navigate('Register');
   };
 
   return (
@@ -102,9 +79,9 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
         <View style={styles.content}>
           <Card style={styles.card}>
             <Card.Content>
-              <Title style={styles.title}>Create Account</Title>
+              <Title style={styles.title}>Welcome Back</Title>
               <Paragraph style={styles.subtitle}>
-                Join Cellendar to start tracking your cell cultures
+                Sign in to continue managing your cell cultures
               </Paragraph>
 
               <TextInput
@@ -137,46 +114,25 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
                 }
               />
 
-              <TextInput
-                label="Confirm Password"
-                value={confirmPassword}
-                onChangeText={setConfirmPassword}
-                mode="outlined"
-                secureTextEntry={!showConfirmPassword}
-                style={styles.input}
-                disabled={loading}
-                left={<TextInput.Icon icon="lock-check" />}
-                right={
-                  <TextInput.Icon
-                    icon={showConfirmPassword ? 'eye-off' : 'eye'}
-                    onPress={() => setShowConfirmPassword(!showConfirmPassword)}
-                  />
-                }
-              />
-
-              <Text style={styles.passwordHint}>
-                Password must be at least 6 characters long
-              </Text>
-
               <Button
                 mode="contained"
-                onPress={handleRegister}
-                style={styles.registerButton}
+                onPress={handleLogin}
+                style={styles.loginButton}
                 disabled={loading}
                 loading={loading}
               >
-                {loading ? 'Creating Account...' : 'Create Account'}
+                {loading ? 'Signing In...' : 'Sign In'}
               </Button>
 
-              <View style={styles.loginContainer}>
-                <Text style={styles.loginText}>Already have an account? </Text>
+              <View style={styles.registerContainer}>
+                <Text style={styles.registerText}>Don't have an account? </Text>
                 <Button
                   mode="text"
-                  onPress={navigateToLogin}
+                  onPress={navigateToRegister}
                   disabled={loading}
                   compact
                 >
-                  Sign In
+                  Sign Up
                 </Button>
               </View>
             </Card.Content>
@@ -225,23 +181,17 @@ const styles = StyleSheet.create({
   input: {
     marginBottom: 16,
   },
-  passwordHint: {
-    fontSize: 12,
-    color: '#666',
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  registerButton: {
-    marginTop: 8,
+  loginButton: {
+    marginTop: 16,
     marginBottom: 24,
     paddingVertical: 8,
   },
-  loginContainer: {
+  registerContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  loginText: {
+  registerText: {
     color: '#666',
   },
   loadingOverlay: {
@@ -256,4 +206,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default RegisterScreen;
+export default LoginScreen;
